@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.7 — 2026-11-29
+
+- **More cores, shorter frames.** The thread pool now sizes itself by the cores the process may actually use (CPU affinity and the cgroup quota of a container, not the machine total), and on Linux its worker threads ask for the full core frequency (uclamp), so a pool that sleeps between frames does not start the next one on a slow core. The deep search for a single code hands out geometries × candidates in one batch instead of geometry by geometry: without a budget a frame takes 25 % less time on 12 threads and 6–13 % less on 4, with the same answer.
+- **All codes under a short budget.** The short round over network crops now also runs when all codes are wanted: crops are read first, the full-frame pass gets what is left, and after 60 % of the budget the remaining crops are still finished (up to 90 %). Network detections that look like QR (three finder patterns in a QR layout) are no longer read as DataMatrix crops. Synthetic frames with 40–50 codes of four kinds (10 DataMatrix, 10 QR and barcodes on each), 4 threads, 500 ms: 253 → 1272 DataMatrix; without a budget 2109 → 310 ms per frame with the same codes. Camera sheets of 20 DataMatrix at 100 ms: 2020 → 2108 codes.
+- **The budget is checked inside long steps** — in the candidate threads, in grid refinement, in LSD preparation and in the texture detector — so a frame overruns its budget less: 2448×2048 at 100 ms, overrun 16 → 4 ms; on our candidate-heavy set, frames more than 5 ms over a 100 ms budget 171 → 44, the worst overrun 26 → 13 ms.
+- **Polarity is remembered between frames of one stream (single code).** On an inverted conveyor (light code on dark) at 60 and 100 ms: 0 → 450 of 502 frames; without a budget the median frame time 1027 → 9.4 ms. Network crops do not share this memory.
+- **fork() is safe.** A child process that keeps using a scanner created before `fork()` no longer hangs on the inherited thread pool: it drops it and starts its own.
+- Checked frame by frame against 1.2.6 on our production-line sets: camera conveyor 8923 of 8959, pharmacy line 4012 of 4019 — no frame lost, no string changed. Release tests: synthetic failures 7/7, registry test images 55/55; the ARM64 package was run on a Raspberry Pi with the network on: no crashes, output identical to the scalar path.
+
 ## 1.2.6 — 2026-11-25
 
 - **A short time budget no longer runs out before the first pass on large frames.** On frames whose shorter side is 900 px or more, a 60, 100 or 500 ms budget used to go entirely into the reserve for the last attempts (downscaled frame, dark thinning), so the full pass started with no time left. The reserve now takes at most a third of the budget; without a budget and with budgets of 3 s and more the ladder of attempts is unchanged.

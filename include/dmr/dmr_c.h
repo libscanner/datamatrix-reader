@@ -228,7 +228,7 @@ struct dmr_settings {
      * does not pass the field and gets 0. */
     int     net_mode;
     /* How many threads one dmr_scan call may use (dmr::Settings::threads),
-     * including the caller: 0 — all cores (default), 1 — only the caller.
+     * including the caller: 0 — all available cores (default), 1 — only the caller.
      * The result does not depend on it. ABI 3.2. */
     int     threads;
 };

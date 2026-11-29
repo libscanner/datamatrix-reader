@@ -208,6 +208,14 @@ struct Settings {
     /// first attempt, so reading can only improve. Only a frame on which the
     /// hint does not work pays: it gets one extra cheap pass. Five — so that
     /// one random run does not lock in a wrong size.
+    ///
+    /// For a line with ONE symbol size — turn it on. On a line where the size
+    /// changes from batch to batch, under a budget (budgetMs) the first frame of
+    /// each batch is lost: it spends the whole budget with the old hint, the
+    /// pass without the hint is never reached, and such a miss drops the hint
+    /// at once (before 1.2.7 — mcHintRun frames). If even that frame is too
+    /// costly, turn it off (0) or call Scanner::resetStream() when the batch
+    /// changes.
     int mcHintRun = 5;
 
     // ── Fine tuning ────────────────────────────────────────────────────────
@@ -270,17 +278,23 @@ struct Settings {
     // ── Threads ────────────────────────────────────────────────────────────
 
     /// How many threads one scan() call may use, including the caller;
-    /// 0 — all cores of the machine (default), 1 — only the caller.
+    /// 0 — all cores available to the process (default), 1 — only the caller.
     ///
-    /// The library has one thread pool per process, sized to all logical
-    /// cores; this limit caps how much of it THIS scanner uses: the deep
-    /// candidate search, row splitting, the network and its crops. The result
+    /// The library has one thread pool per process, sized to the available
+    /// cores: the process's CPU affinity (taskset, Windows affinity mask) and
+    /// the cgroup CPU quota (container) are taken into account. This limit
+    /// caps how much of the pool THIS scanner uses: the deep candidate search,
+    /// row splitting, the network and its crops. Without a budget the result
     /// does not depend on it, only the time.
     ///
-    /// Set it when the process has fewer cores than the machine shows — in a
-    /// container with a CPU quota the library sees all host cores, and
-    /// threads above the quota only wait for it — or when several scanners
-    /// run on one machine.
+    /// The cores share a frame, not a stream of frames: for a single frame
+    /// under a budget (camera, conveyor) — 0. For batch processing without a
+    /// budget, several scanners with one or two threads each on separate
+    /// frames are faster than one scanner on all cores. Measured 28.11.2026,
+    /// Xeon with 14 cores / 28 threads, frames per second with N scanners of
+    /// 28/N threads (N = 1 -> 28): conveyor 720x540, one code, 145 -> 1820;
+    /// sheet of 40 codes, all codes, 3.4 -> 58; camera shot with 20 DataMatrix,
+    /// all codes, 3.0 -> 29. The same answers.
     int threads = 0;
 };
 
