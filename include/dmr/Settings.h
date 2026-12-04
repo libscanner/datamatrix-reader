@@ -195,6 +195,20 @@ struct Settings {
     /// ordinary frame does not need it.
     double thinShare = 0.0;
 
+    /// The frame (or the crop around a found symbol) is first read downscaled
+    /// so that its longer side becomes about scaleFirstSide pixels, with a
+    /// short budget; if nothing is read, the ordinary search gets the rest of
+    /// the budget. 0 — do not try.
+    ///
+    /// A large symbol in a phone shot (module of 15–80 pixels) is not read at
+    /// full resolution: the grid locks onto the print texture inside a
+    /// module. The downscaled frame reads it in 25–60 ms, but the search
+    /// reaches that attempt only after the full pass, and under a short
+    /// budget nothing is left for it. Set by unir — for the network crops and
+    /// the whole frame; on frames with small symbols (conveyor, code sheets)
+    /// the attempt only adds to the time of a refusal.
+    int scaleFirstSide = 0;
+
     /// Memory limit, MB per frame, for reusing intermediate work; 0 — store
     /// nothing. Does not affect the RESULT: whatever does not fit is recomputed.
     double readerCacheMb = 64.0;

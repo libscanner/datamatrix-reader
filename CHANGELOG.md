@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.8 — 2026-12-04
+
+- **Large symbols under a short budget.** New setting `Settings::scaleFirstSide` (off by default): the frame — or the crop around a symbol found by the network — is first read downscaled to a longer side of about this many pixels, with a short budget, and only then searched at full resolution. A large symbol in a phone shot (module of 15–80 px) is not read at full resolution, while the downscaled frame reads it in 25–60 ms; before, under a short budget the search never reached that attempt. The Universal Reader turns it on (side 200); on our set of phone shots with large DataMatrix codes, through the Universal Reader at 500 ms: 62 → 122 codes, at 100 ms: 27 → 89, at 60 ms: 5 → 47; no false reads. With the setting off (the default) the output of dmr is byte-for-byte the same as in 1.2.7.
+- **Labels rendered from PDF at 200–300 dpi.** Rendering seams of labels downloaded as PDF ("Chestny ZNAK" personal account) were taken for the quiet zone around the symbol, and the symbol outline was cut. The needed width of the quiet band now depends on the module size, and the solid side of the finder needs one empty line. A real 112-page label PDF rendered at 300 dpi, one thread: 97 → 112 of 112; synthetic labels with text at 350 dpi: 19 → 57 of 60; refusals on such pages are also much faster.
+- Checked frame by frame against 1.2.7 on our production-line sets: camera conveyor 8923 of 8959, pharmacy line 4012 of 4019 — no frame lost, no string changed. Release tests: synthetic failures 7/7, registry test images 55/55; the ARM64 package was run on a Raspberry Pi with the network on: no crashes, output identical to the scalar path.
+
 ## 1.2.7 — 2026-11-29
 
 - **More cores, shorter frames.** The thread pool now sizes itself by the cores the process may actually use (CPU affinity and the cgroup quota of a container, not the machine total), and on Linux its worker threads ask for the full core frequency (uclamp), so a pool that sleeps between frames does not start the next one on a slow core. The deep search for a single code hands out geometries × candidates in one batch instead of geometry by geometry: without a budget a frame takes 25 % less time on 12 threads and 6–13 % less on 4, with the same answer.
