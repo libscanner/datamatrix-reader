@@ -209,6 +209,18 @@ struct Settings {
     /// the attempt only adds to the time of a refusal.
     int scaleFirstSide = 0;
 
+    /// Budget, ms, of a last attempt on a frame with flattened lighting
+    /// (brightness divided by its mean over a large window); 0 — do not try.
+    ///
+    /// A shadow (a finger, the edge of a box) touching the solid side of the
+    /// L finder falls into "dark" together with the symbol under the global
+    /// threshold of the outline search: the outline follows the symbol with
+    /// the shadow, and the grid does not converge. After flattening the
+    /// shadow is gone and such a symbol is read in a fraction of a second.
+    /// Only unread frames pay for it, and the time is reserved in advance
+    /// only if it is at most a third of the frame budget.
+    double flatBudgetMs = 0.0;
+
     /// Memory limit, MB per frame, for reusing intermediate work; 0 — store
     /// nothing. Does not affect the RESULT: whatever does not fit is recomputed.
     double readerCacheMb = 64.0;
