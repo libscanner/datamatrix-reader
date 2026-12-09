@@ -300,6 +300,11 @@ struct Settings {
     /// add 30–80 ms. Use On if you want it there too.
     enum class NetMode { Auto, On, Off };
     NetMode netMode = NetMode::Auto;
+    /// Empty frame — no full search (when the network ran): if the network map
+    /// shows nothing like a code, or the frame is flat (dark, covered lens,
+    /// plain background), scan() returns NotFound at once. Trades a rare hard
+    /// frame for time. false — the full pipeline on every frame, as before.
+    bool emptyFrameCut = true;
 
     // ── Threads ────────────────────────────────────────────────────────────
 
