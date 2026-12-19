@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.11 — 2026-12-19
+
+- **More symbols read in hard conditions.** Skewed symbols get a quadrilateral fitted to the convex hull of the blob (a symbol squeezed along one side is straightened before sampling); a crop with uneven lighting gets a flattened copy as an early candidate; a light-grey stain inside a symbol is now treated as erasures, so Reed–Solomon can still correct it; a symbol size read from the timing pattern is preferred when the border is damaged; a third, wider search window is tried after the first two.
+- **New settings for callers with their own detector** (as used by the universal reader): `cropFrame` (the frame is a crop around one detection — reads both polarities), `secondScaleEarly`, `fastWideGeom` (the third, wide fast-path window — switch it off when only one code is wanted), `sharpBudgetMs`, and `Scanner::scan(frame, moduleCount, known)` — codes already read by another reader are not searched again.
+- Checked frame by frame against 1.2.10 on our production-line sets: camera conveyor 8924 → 8926 of 8959 (two new frames), pharmacy line 4012 of 4019 — no frame lost, no string changed. Release tests: synthetic failures 7/7, registry test images 55/55.
+
 ## 1.2.10 — 2026-12-09
 
 - **More DataMatrix read from network crops.** With the scout network on, crops around network detections get more ways to read before the whole frame is tried: an inverted copy right away when the crop border is dark; a copy with flattened lighting when the border is uneven; the whole crop as one more candidate before small L-finder candidates; a very wide window when the network box covers only part of a large symbol; a crop downscaled by two for dot-peened marks (DPM), where the dots then merge into modules; and crops of a low-contrast frame (2–98 % brightness span under 100 of 255) are taken from a stretched grey copy. A wide retry left out by the crop budget now runs before the whole-frame pass (up to 100 ms). Photos of DataMatrix codes from our demo, all codes, network on, 500 ms: 121 → 140 of 300 frames, median time 387 → 284 ms; synthetic sheets of many low-contrast codes: 2189 → 2200 codes, 63.6 → 48.6 ms per frame.
